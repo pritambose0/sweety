@@ -3,11 +3,13 @@ import app from "./app.js";
 import connectDB from "./lib/connectDB.js";
 import prisma from "./lib/prisma.js";
 import logger from "./lib/logger.js";
+import { validateAuthConfig } from "./utils/jwt.js";
 
 const PORT = Number(process.env.PORT) || 8000;
 
 async function startServer(): Promise<void> {
   try {
+    validateAuthConfig();
     await connectDB();
 
     const server = app.listen(PORT, () => {
