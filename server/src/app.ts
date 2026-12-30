@@ -6,6 +6,7 @@ import { errorHandler } from "./middlewares/errorHandler.middleware.js";
 import { requireTrustedOrigin } from "./middlewares/origin.middleware.js";
 import { apiLimiter } from "./middlewares/rateLimiter.js";
 import authRoutes from "./routes/auth.routes.js";
+import readingRoutes from "./routes/reading.routes.js";
 import { ApiError } from "./utils/ApiError.js";
 const app = express();
 
@@ -26,6 +27,7 @@ app.use("/api/v1", requireTrustedOrigin);
 
 // Routes
 app.use("/api/v1/auth", authRoutes);
+app.use("/api/v1/readings", readingRoutes);
 
 // Health check route
 app.get("/health", (_, res) => {
