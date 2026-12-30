@@ -17,7 +17,7 @@ const glucoseSlotSchema = z.enum(GlucoseSlot, {
   message: "Invalid glucose slot.",
 });
 
-const readingDateSchema = z.iso
+export const readingDateSchema = z.iso
   .date({
     error: "Please enter a valid date in YYYY-MM-DD format.",
   })

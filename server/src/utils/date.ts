@@ -40,3 +40,38 @@ export function isFutureDate(
 ): boolean {
   return dateString > getTodayDateStringInTimeZone(timeZone);
 }
+
+export function getMonthStart(dateString: string): string {
+  return `${dateString.slice(0, 7)}-01`;
+}
+
+export function getMonthEnd(dateString: string): string {
+  const [yearStr, monthStr] = dateString.split("-");
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+  const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+
+  return `${yearStr}-${monthStr}-${String(lastDay).padStart(2, "0")}`;
+}
+
+export function getPreviousMonthRange(dateString: string): {
+  from: string;
+  to: string;
+} {
+  const [yearStr, monthStr] = dateString.split("-");
+  const year = Number(yearStr);
+  const month = Number(monthStr);
+
+  const previousMonthDate = new Date(Date.UTC(year, month - 2, 1));
+  const previousYear = previousMonthDate.getUTCFullYear();
+  const previousMonth = previousMonthDate.getUTCMonth() + 1;
+  const previousMonthStr = String(previousMonth).padStart(2, "0");
+  const lastDay = new Date(
+    Date.UTC(previousYear, previousMonth, 0),
+  ).getUTCDate();
+
+  return {
+    from: `${previousYear}-${previousMonthStr}-01`,
+    to: `${previousYear}-${previousMonthStr}-${String(lastDay).padStart(2, "0")}`,
+  };
+}
