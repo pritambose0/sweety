@@ -221,9 +221,31 @@ Base URL: `/api/v1`
 
 ## Screenshots / Demo
 
-Add screenshots or a short screen recording (2–3 minutes) here before submission.
+> Add your screenshots to `docs/screenshots/` (or update the paths below) and include a short 2–3 minute screen recording in your submission email/repo.
 
-- `docs/screenshots/` (recommended)
+### Auth (Register / Login)
+
+![Register](docs/screenshots/register.png)
+![Login](docs/screenshots/login.png)
+
+### Dashboard (Today’s summary + slot readings)
+
+![Dashboard](docs/screenshots/dashboard.png)
+
+### Readings (CRUD, filters, pagination)
+
+![Readings list](docs/screenshots/readings.png)
+![Add/Edit reading](docs/screenshots/reading-form.png)
+
+### Reports (Daily / Month-to-date / Monthly + charts)
+
+![Reports summary](docs/screenshots/reports.png)
+![Glucose trend chart](docs/screenshots/reports-chart.png)
+
+### Validation / Empty states (optional)
+
+![Validation error](docs/screenshots/validation.png)
+![Empty state](docs/screenshots/empty-state.png)
 
 ## Notes (Assumptions & Decisions)
 
@@ -237,8 +259,7 @@ Add screenshots or a short screen recording (2–3 minutes) here before submissi
 
 ## What I’d Improve With More Time
 
-- Add more integration/API tests (auth + readings CRUD + report edge cases) and frontend form tests (React Testing Library).
-- Add a dedicated "today summary" endpoint optimization/caching strategy if traffic grows.
-- Improve accessibility audit (screen-reader pass) and add E2E smoke tests (Playwright).
+- Add more backend integration/API tests (auth, readings CRUD, report edge cases) and frontend tests with React Testing Library for the reading form.
+- Add remaining bonus features: **doctor role** (doctor account can view reports for assigned patients), **Redis caching** for report results (invalidate on reading changes), and **BullMQ background jobs** (e.g., daily reminder/log for users with fewer than 4 readings).
 - Add Docker Compose for one-command local setup (PostgreSQL + app).
-- Add better observability (structured request IDs in responses) and production deployment config.
+- Improve accessibility (screen-reader audit), add E2E smoke tests (Playwright), and polish deployment/observability (request IDs, production config).
