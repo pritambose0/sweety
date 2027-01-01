@@ -36,6 +36,12 @@ interface DailyReading {
   updatedAt: Date;
 }
 
+export interface TrendPoint {
+  date: string;
+  average: number;
+  count: number;
+}
+
 interface BaseReportResponse {
   range: ReportRange;
   summary: ReportSummary;
@@ -49,6 +55,7 @@ export interface DailyReportResponse extends BaseReportResponse {
 
 export interface PeriodReportResponse extends BaseReportResponse {
   type: "month-to-date" | "monthly";
+  trend: TrendPoint[];
 }
 
 const EMPTY_MESSAGE = "No readings found for this period.";
@@ -130,19 +137,36 @@ async function getAggregateReport(
   type: "month-to-date" | "monthly",
   range: ReportRange,
 ): Promise<PeriodReportResponse> {
-  const aggregate = await prisma.glucoseReading.aggregate({
-    where: {
-      userId,
-      date: {
-        gte: toUtcDateOnly(range.from),
-        lte: toUtcDateOnly(range.to),
-      },
+  const where = {
+    userId,
+    date: {
+      gte: toUtcDateOnly(range.from),
+      lte: toUtcDateOnly(range.to),
     },
-    _count: { _all: true },
-    _max: { value: true },
-    _min: { value: true },
-    _avg: { value: true },
-  });
+  };
+
+  const [aggregate, grouped] = await Promise.all([
+    prisma.glucoseReading.aggregate({
+      where,
+      _count: { _all: true },
+      _max: { value: true },
+      _min: { value: true },
+      _avg: { value: true },
+    }),
+    prisma.glucoseReading.groupBy({
+      by: ["date"],
+      where,
+      _avg: { value: true },
+      _count: { _all: true },
+      orderBy: { date: "asc" },
+    }),
+  ]);
+
+  const trend = grouped.map((item) => ({
+    date: formatDateOnly(item.date),
+    average: roundToOneDecimal(item._avg.value ?? 0),
+    count: item._count._all,
+  }));
 
   const count = aggregate._count._all;
 
@@ -152,6 +176,7 @@ async function getAggregateReport(
       range,
       summary: buildEmptySummary(),
       emptyStateMessage: EMPTY_MESSAGE,
+      trend: [],
     };
   }
 
@@ -165,6 +190,7 @@ async function getAggregateReport(
       count,
     },
     emptyStateMessage: null,
+    trend,
   };
 }
 

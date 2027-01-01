@@ -34,11 +34,9 @@ export const errorHandler = (
     stack: error.stack,
   });
 
-  // Hide internal errors in production
-  const responseMessage =
-    error.isOperational || process.env.NODE_ENV === "development"
-      ? error.message
-      : "Something went wrong";
+  const responseMessage = error.isOperational
+    ? error.message
+    : "Something went wrong. Please try again.";
 
   return res.status(error.statusCode).json({
     success: false,
