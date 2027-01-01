@@ -4,9 +4,12 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { AUTH_COOKIE_NAME } from "../utils/cookie.js";
 import { verifyAuthToken } from "../utils/jwt.js";
 import { getUserById } from "../services/auth.service.js";
+import type { SafeUser } from "../services/auth.service.js";
+
+type AuthenticatedRequest = Request & { user?: SafeUser };
 
 export const requireAuth = asyncHandler(
-  async (req: Request, _res: Response, next: NextFunction) => {
+  async (req: AuthenticatedRequest, _res: Response, next: NextFunction) => {
     const token = req.cookies?.[AUTH_COOKIE_NAME];
 
     if (typeof token !== "string" || token.trim().length === 0) {

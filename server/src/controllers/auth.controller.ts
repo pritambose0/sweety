@@ -41,11 +41,12 @@ export const logout = asyncHandler(async (_req: Request, res: Response) => {
 });
 
 export const me = asyncHandler(async (req: Request, res: Response) => {
-  if (!req.user) {
+  const user = (req as Request & { user?: authService.SafeUser }).user;
+  if (!user) {
     throw new ApiError(401, "Unauthorized.");
   }
 
   return res
     .status(200)
-    .json(new ApiResponse(200, "User fetched successfully.", req.user));
+    .json(new ApiResponse(200, "User fetched successfully.", user));
 });

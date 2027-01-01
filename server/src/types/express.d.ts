@@ -8,4 +8,16 @@ declare global {
   }
 }
 
+declare module "express" {
+  interface Request {
+    user?: SafeUser;
+  }
+}
+
+declare module "express-serve-static-core" {
+  interface Request {
+    user?: SafeUser;
+  }
+}
+
 export {};

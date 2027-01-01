@@ -7,11 +7,12 @@ import * as reportService from "../services/report.service.js";
 import { reportQuerySchema } from "../validators/report.validator.js";
 
 function getAuthenticatedUserId(req: Request): string {
-  if (!req.user?.id) {
+  const userId = (req as Request & { user?: { id: string } }).user?.id;
+  if (!userId) {
     throw new ApiError(401, "Unauthorized.");
   }
 
-  return req.user.id;
+  return userId;
 }
 
 export const getDailyReport = asyncHandler(
