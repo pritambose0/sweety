@@ -71,6 +71,31 @@ function buildChartData(range: { from: string; to: string }, trend: TrendPoint[]
   });
 }
 
+function formatTick(value: number): string {
+  if (!Number.isFinite(value)) return "";
+  const rounded = Math.round(value * 10) / 10;
+  return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
+}
+
+function getYAxisDomain(values: number[]): [number, number] {
+  if (values.length === 0) return [0, 200];
+
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+
+  if (min === max) {
+    const padding = Math.max(10, Math.round(min * 0.1));
+    const lower = Math.max(0, Math.floor((min - padding) / 10) * 10);
+    const upper = Math.ceil((max + padding) / 10) * 10;
+    return [lower, upper === lower ? lower + 20 : upper];
+  }
+
+  const padding = Math.max(5, (max - min) * 0.2);
+  const lower = Math.max(0, Math.floor((min - padding) / 10) * 10);
+  const upper = Math.ceil((max + padding) / 10) * 10;
+  return [lower, upper <= lower ? lower + 10 : upper];
+}
+
 function CustomTooltip({
   active,
   payload,
@@ -103,6 +128,8 @@ function CustomTooltip({
 export function GlucoseTrendChart({ title, description, range, trend }: GlucoseTrendChartProps) {
   const data = buildChartData(range, trend);
   const hasData = trend.length > 0;
+  const recordedValues = trend.map((point) => point.average);
+  const yDomain = getYAxisDomain(recordedValues);
 
   return (
     <Card>
@@ -123,7 +150,7 @@ export function GlucoseTrendChart({ title, description, range, trend }: GlucoseT
             <p className="text-xs text-muted-foreground">Daily Average Glucose (mg/dL)</p>
             <div className="h-72 w-full sm:h-80">
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={data} margin={{ top: 8, right: 12, left: 0, bottom: 0 }}>
+                <LineChart data={data} margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
                   <CartesianGrid stroke="var(--border)" strokeDasharray="4 4" vertical={false} />
                   <XAxis
                     dataKey="label"
@@ -136,24 +163,26 @@ export function GlucoseTrendChart({ title, description, range, trend }: GlucoseT
                     tickLine={false}
                     axisLine={false}
                     tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
-                    width={42}
-                    domain={["dataMin - 10", "dataMax + 10"]}
+                    width={52}
+                    domain={yDomain}
+                    tickFormatter={formatTick}
+                    allowDecimals={false}
                   />
                   <Tooltip content={<CustomTooltip />} cursor={{ stroke: "var(--border)" }} />
                   <Line
-                    type="monotone"
+                    type="linear"
                     dataKey="average"
                     stroke="var(--primary)"
                     strokeWidth={2.5}
                     dot={{ r: 3, fill: "var(--primary)", strokeWidth: 0 }}
                     activeDot={{ r: 5, fill: "var(--primary)", stroke: "var(--background)", strokeWidth: 2 }}
-                    connectNulls={false}
+                    connectNulls={true}
                   />
                 </LineChart>
               </ResponsiveContainer>
             </div>
             <p className="text-xs text-muted-foreground">
-              Missing dates mean no readings were recorded that day.
+              Lines connect recorded daily averages. Missing dates have no measurements.
             </p>
           </div>
         )}
