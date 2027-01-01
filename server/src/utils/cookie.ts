@@ -1,12 +1,22 @@
-import type { Response } from "express";
+import type { CookieOptions, Response } from "express";
 import { AUTH_TOKEN_TTL_MS } from "./jwt.js";
 
 export const AUTH_COOKIE_NAME = "sweety_access_token";
 
-const cookieOptions = {
+function getSameSite(): CookieOptions["sameSite"] {
+  const value = process.env.COOKIE_SAME_SITE?.trim().toLowerCase();
+  if (value === "none" || value === "strict" || value === "lax") {
+    return value;
+  }
+  return "lax";
+}
+
+const sameSite = getSameSite();
+
+const cookieOptions: CookieOptions = {
   httpOnly: true,
-  secure: process.env.NODE_ENV === "production",
-  sameSite: "lax" as const,
+  secure: process.env.NODE_ENV === "production" || sameSite === "none",
+  sameSite,
   path: "/",
 };
 

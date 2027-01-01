@@ -24,8 +24,10 @@ export class ApiError extends Error {
   }
 }
 
+const apiBaseUrl = import.meta.env.VITE_API_URL?.trim() || "/api/v1";
+
 export const api = axios.create({
-  baseURL: "/api/v1",
+  baseURL: apiBaseUrl,
   withCredentials: true,
   headers: {
     "Content-Type": "application/json",
